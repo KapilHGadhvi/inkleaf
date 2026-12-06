@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a17" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Inkleaf is a fast, private PDF reader for Windows. Read, search, highlight, draw and add notes. Your files never leave your PC.">
+<!-- Nothing is loaded from or sent to anywhere else: every file the app needs is part of it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'self' blob:">
+<title>Inkleaf</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="bar" class="bar">
+  <div class="bar-l">
+    <button class="ib" id="bSide" title="Show or hide the side panel (F4)" aria-label="Side panel"></button>
+    <a class="brand" id="bHome" href="#" title="Inkleaf home"><span class="logo"></span><b>Inkleaf</b></a>
+    <button class="btn ghost" id="bOpen" title="Open a PDF (Ctrl+O)"></button>
+    <span class="doc-name" id="docName"></span>
+  </div>
+  <div class="bar-c doc-only">
+    <div class="pager">
+      <input id="pageIn" inputmode="numeric" aria-label="Page number" value="1"><span id="pageOf">/ 1</span>
+    </div>
+    <div class="zoom">
+      <button class="ib" id="bOut" title="Zoom out (Ctrl+−)" aria-label="Zoom out"></button>
+      <button class="zoom-val" id="zoomVal" title="Zoom options" aria-haspopup="menu">100%</button>
+      <button class="ib" id="bIn" title="Zoom in (Ctrl++)" aria-label="Zoom in"></button>
+    </div>
+  </div>
+  <div class="bar-r doc-only">
+    <div class="tools" role="toolbar" aria-label="Tools">
+      <button class="ib tool" data-tool="select" title="Select text (V)" aria-label="Select"></button>
+      <button class="ib tool" data-tool="hand" title="Hand: drag to move around (Space)" aria-label="Hand"></button>
+      <button class="ib tool" data-tool="highlight" title="Highlighter (H): select text, or drag a box" aria-label="Highlighter"></button>
+      <button class="ib tool" data-tool="pen" title="Pen (P)" aria-label="Pen"></button>
+      <button class="ib tool" data-tool="text" title="Add text (T)" aria-label="Text"></button>
+      <button class="ib tool" data-tool="eraser" title="Eraser (E): click a marking to remove it" aria-label="Eraser"></button>
+      <button class="swatch-btn" id="bColor" title="Colour and size" aria-label="Colour and size"><i></i></button>
+      <span class="sep"></span>
+      <button class="ib" id="bUndo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+      <button class="ib" id="bRedo" title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+    </div>
+    <span class="sep"></span>
+    <button class="ib" id="bFind" title="Find (Ctrl+F)" aria-label="Find"></button>
+    <button class="ib" id="bMark" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark this page"></button>
+    <button class="ib" id="bNight" title="Night reading (Ctrl+Shift+N)" aria-label="Night reading"></button>
+    <button class="btn primary" id="bSave" title="Save a copy with your markings (Ctrl+S)"></button>
+    <button class="ib" id="bMore" title="More" aria-label="More" aria-haspopup="menu"></button>
+  </div>
+  <div class="bar-r home-only">
+    <button class="ib" id="bMore2" title="More" aria-label="More" aria-haspopup="menu"></button>
+  </div>
+</header>
+
+<main id="main">
+  <aside id="side" aria-label="Side panel">
+    <div class="side-tabs" role="tablist">
+      <button role="tab" data-tab="thumbs" title="Pages"></button>
+      <button role="tab" data-tab="outline" title="Contents"></button>
+      <button role="tab" data-tab="marks" title="Bookmarks and markings"></button>
+      <button role="tab" data-tab="results" title="Search results"></button>
+    </div>
+    <div class="side-body">
+      <div class="pane" data-pane="thumbs"><div class="thumbs" id="thumbs"></div></div>
+      <div class="pane" data-pane="outline"><div id="outline" class="outline"></div></div>
+      <div class="pane" data-pane="marks"><div id="marks"></div></div>
+      <div class="pane" data-pane="results"><div id="results"></div></div>
+    </div>
+  </aside>
+  <section id="view" tabindex="-1" aria-label="Document">
+    <div class="find" id="find" hidden>
+      <input id="findIn" placeholder="Find in document" aria-label="Find in document" spellcheck="false">
+      <span id="findCount"></span>
+      <button class="ib sm" id="findCase" title="Match case" aria-label="Match case">Aa</button>
+      <button class="ib sm" id="findPrev" title="Previous (Shift+Enter)" aria-label="Previous match"></button>
+      <button class="ib sm" id="findNext" title="Next (Enter)" aria-label="Next match"></button>
+      <button class="ib sm" id="findClose" title="Close (Esc)" aria-label="Close find"></button>
+    </div>
+    <div id="scroller" class="scroller"></div>
+    <div class="status" id="status"></div>
+  </section>
+  <section id="home" aria-label="Home">
+    <div class="home-wrap">
+      <div class="home-hero">
+        <div class="hero-mark"></div>
+        <h1>Read, mark and keep your PDFs on this PC.</h1>
+        <p>Open a PDF to start. Inkleaf never uploads your files.</p>
+        <div class="hero-actions">
+          <button class="btn primary lg" id="hOpen"></button>
+          <span class="hint">or drop a PDF anywhere in this window</span>
+        </div>
+      </div>
+      <div class="recents-head" id="recHead" hidden>
+        <h2>Recent</h2>
+        <button class="btn ghost sm" id="recClear">Clear list</button>
+      </div>
+      <div class="recents" id="recents"></div>
+      <div class="home-foot">
+        <span class="lock-note" id="lockNote"></span>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="drop" id="drop"><div><span id="dropIc"></span><b>Drop to open</b></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="menu" id="menu" role="menu" hidden></div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<input type="file" id="fileIn" accept="application/pdf,.pdf" hidden>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
